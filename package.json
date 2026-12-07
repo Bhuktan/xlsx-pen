@@ -1,0 +1,60 @@
+{
+  "name": "xlsx-pen",
+  "version": "0.1.0",
+  "description": "Tiny zero-dependency XLSX writer for Node: styled sheets, safe text, the same bytes every time.",
+  "keywords": [
+    "xlsx",
+    "excel",
+    "spreadsheet",
+    "writer",
+    "ooxml",
+    "zero-dependency"
+  ],
+  "author": "Mayank Agrawal (https://github.com/er-mayanka)",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Bhuktan/xlsx-pen.git"
+  },
+  "homepage": "https://github.com/Bhuktan/xlsx-pen#readme",
+  "bugs": {
+    "url": "https://github.com/Bhuktan/xlsx-pen/issues"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=22.2.0"
+  },
+  "scripts": {
+    "clean": "node -e \"require('node:fs').rmSync('dist',{recursive:true,force:true})\"",
+    "build": "npm run clean && tsc",
+    "typecheck": "tsc -p tsconfig.test.json",
+    "test": "tsc -p tsconfig.test.json && vitest run",
+    "prepublishOnly": "npm run build && npm test"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "exceljs": "4.4.0",
+    "typescript": "5.9.3",
+    "vitest": "4.1.12"
+  }
+}

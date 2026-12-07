@@ -1,0 +1,73 @@
+name: Publish
+
+# Publishes to npm with trusted publishing (OIDC). There is NO npm token in this repository:
+# do not add an NPM_TOKEN secret.
+#
+# First-publish bootstrap (a trusted publisher can only be set on a package that exists):
+#   1. Publish 0.1.0 once by hand from a clean checkout: `npm publish` (it asks you to confirm
+#      with 2FA). 0.1.0 gets a git tag only (v0.1.0), no GitHub release, so this workflow does
+#      not run for it.
+#   2. On npmjs.com, open the package, Settings, Trusted publisher: GitHub Actions, owner
+#      Bhuktan, repository xlsx-pen, workflow file publish.yml, environment npm.
+#   3. In the same settings, set publishing access to "Require two-factor authentication and
+#      disallow tokens".
+#   4. From then on, bump the version, push to main, then publish a GitHub release for the tag
+#      `v<version>` (for example v0.1.1); this workflow publishes with provenance. Consumers
+#      should pin a version that has provenance (0.1.1 or later).
+# If npm allows a trusted publisher before the package exists, skip steps 1 to 3 and publish 0.1.0
+# from this workflow.
+#
+# Two jobs on purpose: the job that holds the publish right never installs or runs third-party code.
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          # Trusted publishing needs npm 11.5.1 or newer, which ships with Node 24.
+          node-version: '24'
+      - run: npm ci --ignore-scripts
+      - run: npm --version
+      - name: Tag must match package.json version
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: test "v$(node -p "require('./package.json').version")" = "$TAG"
+      - run: npm run build
+      - run: npm test
+      - run: npm pack
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package
+          path: xlsx-pen-*.tgz
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: npm
+    permissions:
+      id-token: write # npm trusted publishing and provenance
+    steps:
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          registry-url: https://registry.npmjs.org
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: package
+      - run: npm publish xlsx-pen-*.tgz --provenance --access public
