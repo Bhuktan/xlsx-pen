@@ -4,6 +4,10 @@ All notable changes to this project are recorded here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project follows
 [Semantic Versioning](https://semver.org/). Before 1.0.0 the call shape may still change in a minor version.
 
+## [0.1.1] - 2026-12-07
+
+No code change. First release published from GitHub Actions with npm provenance.
+
 ## [0.1.0] - 2026-12-07
 
 First public release.
@@ -18,4 +22,5 @@ First public release.
 - Strict input checks that throw `RangeError` or `TypeError` instead of writing a file Excel would repair or refuse.
 - Same input and `created` date give the same bytes on the same Node version.
 
+[0.1.1]: https://github.com/Bhuktan/xlsx-pen/releases/tag/v0.1.1
 [0.1.0]: https://github.com/Bhuktan/xlsx-pen/releases/tag/v0.1.0

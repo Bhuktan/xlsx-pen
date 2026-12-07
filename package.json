@@ -1,6 +1,6 @@
 {
   "name": "xlsx-pen",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Tiny zero-dependency XLSX writer for Node: styled sheets, safe text, the same bytes every time.",
   "keywords": [
     "xlsx",
