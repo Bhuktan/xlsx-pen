@@ -52,7 +52,7 @@
     "access": "public"
   },
   "devDependencies": {
-    "@types/node": "26.6.11",
+    "@types/node": "26.6.12",
     "exceljs": "4.4.0",
     "typescript": "5.9.3",
     "vitest": "4.1.12"
